@@ -27,6 +27,7 @@ Only clone or download the repo if you know what you do!
 - Fix the parachute entity not loading with the new V3.4 XML format
 - Update all translations to the V3.4 localization format
 - Reject invalid parachute deploy and despawn requests in multiplayer
+- Spawn multiplayer parachutes at the position the server has for the player
 
 ### Version 0.6.1
 

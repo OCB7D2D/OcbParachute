@@ -1,4 +1,6 @@
-﻿public class NetPkgDeployParachute : NetPackageVehicleSpawn
+﻿using UnityEngine;
+
+public class NetPkgDeployParachute : NetPackageVehicleSpawn
 {
 
     public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
@@ -22,7 +24,8 @@
             return;
         }
 
-        if (!(EntityFactory.CreateEntity(entityType, pos, rot) is EntityVParachute entity))
+        if (!(EntityFactory.CreateEntity(entityType, player.position + Vector3.up,
+            new Vector3(0f, player.rotation.y, 0f)) is EntityVParachute entity))
         {
             Log.Error("Failed to create parachute entity for {0}", Sender);
             return;
