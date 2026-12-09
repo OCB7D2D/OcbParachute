@@ -39,7 +39,10 @@ public class EntityVParachute : EntityDriveable
 
     public override void DetachEntity(Entity _other)
     {
-        Deployer = null;
+        if (_other is EntityPlayerLocal player)
+        {
+            if (Deployer == player) Deployer = null;
+        }
         base.DetachEntity(_other);
         ForceDespawn();
     }
