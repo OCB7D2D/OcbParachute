@@ -26,6 +26,7 @@ Only clone or download the repo if you know what you do!
 - Update for 7 Days to Die V3.4, older game versions are no longer supported
 - Fix the parachute entity not loading with the new V3.4 XML format
 - Update all translations to the V3.4 localization format
+- Reject invalid parachute deploy and despawn requests in multiplayer
 
 ### Version 0.6.1
 

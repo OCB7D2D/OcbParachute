@@ -1,30 +1,39 @@
 ﻿public class NetPkgDeployParachute : NetPackageVehicleSpawn
 {
 
-    // Package is only sent from client to the server
+    public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
+
     public override void ProcessPackage(World _world, GameManager _callbacks)
     {
-        // Code below is copied 1 to 1 from original
-        // Only change: we keep a reference to player
         if (_world == null) return;
-        if (EntityFactory.CreateEntity(entityType, pos, rot) is EntityVehicle entity)
+        if (Sender == null)
         {
-            entity.SetSpawnerSource(EnumSpawnerSource.StaticSpawner);
-            entity.GetVehicle().SetItemValue(itemValue.Clone());
-            var player = (GameManager.Instance.World.GetEntity(entityThatPlaced) as EntityPlayer);
-            if (player != null)
-            {
-                entity.Spawned = true;
-                ClientInfo clientInfo = ConnectionManager.Instance.Clients.ForEntityId(entityThatPlaced);
-                entity.SetOwner(clientInfo.InternalId);
-            }
-            _world.SpawnEntityInWorld(entity);
-            entity.bPlayerStatsChanged = true;
-            // Following our custom additions
-            if (player == null) return;
-            if (entity == null) return;
-            // Attach to parachute right away
-            player.StartAttachToEntity(entity, 0);
+            Log.Warning("Rejected parachute deployment without a sender");
+            return;
         }
+        if (!ValidEntityIdForSender(entityThatPlaced)) return;
+        var player = _world.GetEntity(entityThatPlaced) as EntityPlayer;
+        var expectedItem = ItemClass.GetItem("OcbParachutePlaceable");
+        if (player == null || player.AttachedToEntity != null ||
+            entityType != EntityClass.FromString("OcbParachute") ||
+            expectedItem == null || itemValue == null || itemValue.type != expectedItem.type)
+        {
+            Log.Warning("Rejected invalid parachute deployment from {0}", Sender);
+            return;
+        }
+
+        if (!(EntityFactory.CreateEntity(entityType, pos, rot) is EntityVParachute entity))
+        {
+            Log.Error("Failed to create parachute entity for {0}", Sender);
+            return;
+        }
+        entity.SetSpawnerSource(EnumSpawnerSource.StaticSpawner);
+        entity.GetVehicle().SetItemValue(itemValue.Clone());
+        entity.Spawned = true;
+        entity.SetOwner(Sender.InternalId);
+        _world.SpawnEntityInWorld(entity);
+        entity.bPlayerStatsChanged = true;
+        player.StartAttachToEntity(entity, 0);
+        ConnectionManager.Instance.SendPackage(NetPackageManager.GetPackage<NetPackageVehicleCount>().Setup());
     }
 }
