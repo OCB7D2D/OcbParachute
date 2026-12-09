@@ -31,13 +31,12 @@ class ItemActionDeployParachute : ItemAction
         // Don't deploy if on ground
         if (player.onGround) return;
         // Load the parachute vehicle only once
-        if (EntityVParachute.Deployer != null) return;
+        if (EntityVParachute.Deployer != null || OcbParachute.DeploymentPending || player.AttachedToEntity != null) return;
         // Only deploy if we have a bit of speed to actually deploy it
         if (player.vp_FPController.m_FallSpeed > -0.15f) return;
-        // Reduce item by one if option is set
+        ItemValue consumedItem = ConsumeItem ? action.invData.itemValue.Clone() : null;
         if (ConsumeItem) action.invData.holdingEntity.inventory.DecHoldingItem(1);
-        // Execute parachute deployment
-        OcbParachute.DeployParachute(player);
+        OcbParachute.DeployParachute(player, consumedItem);
     }
 
 }

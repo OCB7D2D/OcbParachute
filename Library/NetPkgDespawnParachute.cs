@@ -1,22 +1,26 @@
 ﻿public class NetPkgDespawnParachute : NetPackage
 {
     private int entityId;
+    private int cancellationRequestId;
 
-    public NetPkgDespawnParachute Setup(int _entityId)
+    public NetPkgDespawnParachute Setup(int _entityId, int _cancellationRequestId = 0)
     {
         entityId = _entityId;
+        cancellationRequestId = _cancellationRequestId;
         return this;
     }
 
     public override void read(PooledBinaryReader _br)
     {
         entityId = _br.ReadInt32();
+        cancellationRequestId = _br.ReadInt32();
     }
 
     public override void write(PooledBinaryWriter _bw)
     {
         base.write(_bw);
         _bw.Write(entityId);
+        _bw.Write(cancellationRequestId);
     }
 
     public override NetPackageDirection PackageDirection => NetPackageDirection.ToServer;
@@ -38,5 +42,7 @@
             return;
         }
         _world.RemoveEntity(entityId, EnumRemoveEntityReason.Despawned);
+        if (cancellationRequestId != 0)
+            Sender.SendPackage(NetPackageManager.GetPackage<NetPkgParachuteResult>().Setup(cancellationRequestId, false, -1, true));
     }
 }

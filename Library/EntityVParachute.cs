@@ -37,6 +37,14 @@ public class EntityVParachute : EntityDriveable
         // Don't show any nav object
     }
 
+    public override int AttachEntityToSelf(Entity _other, int slot = -1)
+    {
+        var player = _other as EntityPlayerLocal;
+        slot = base.AttachEntityToSelf(_other, slot);
+        if (player != null) OcbParachute.LocalAttachmentResult(player, this, slot >= 0);
+        return slot;
+    }
+
     public override void DetachEntity(Entity _other)
     {
         if (_other is EntityPlayerLocal player)
