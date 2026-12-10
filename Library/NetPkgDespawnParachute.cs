@@ -33,6 +33,19 @@
             Log.Warning("Rejected parachute despawn without a sender");
             return;
         }
+        if (cancellationRequestId != 0)
+        {
+            if (!NetPkgDeployParachute.TryCancel(Sender, cancellationRequestId, entityId, out var alreadyCancelled))
+            {
+                Log.Warning("Rejected unmatched parachute cancellation from {0}", Sender);
+                return;
+            }
+            if (alreadyCancelled)
+            {
+                NetPkgDeployParachute.ConfirmCancellation(Sender);
+                return;
+            }
+        }
         if (!ValidEntityIdForSender(entityId, true)) return;
         if (!(_world.GetEntity(entityId) is EntityVParachute parachute) ||
             parachute.AttachedMainEntity == null ||
@@ -43,6 +56,6 @@
         }
         _world.RemoveEntity(entityId, EnumRemoveEntityReason.Despawned);
         if (cancellationRequestId != 0)
-            Sender.SendPackage(NetPackageManager.GetPackage<NetPkgParachuteResult>().Setup(cancellationRequestId, false, -1, true));
+            NetPkgDeployParachute.ConfirmCancellation(Sender);
     }
 }

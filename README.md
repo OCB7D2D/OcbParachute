@@ -30,6 +30,7 @@ Only clone or download the repo if you know what you do!
 - Spawn multiplayer parachutes at the position the server has for the player
 - Get your parachute item back if a deployment fails or gets rejected
 - Show a warning if the server does not confirm your parachute deployment
+- Retry unanswered deployments without ever spawning a second parachute
 
 ### Version 0.6.1
 

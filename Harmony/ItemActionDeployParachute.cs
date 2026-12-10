@@ -36,7 +36,7 @@ class ItemActionDeployParachute : ItemAction
         if (player.vp_FPController.m_FallSpeed > -0.15f) return;
         ItemValue consumedItem = ConsumeItem ? action.invData.itemValue.Clone() : null;
         if (ConsumeItem) action.invData.holdingEntity.inventory.DecHoldingItem(1);
-        OcbParachute.DeployParachute(player, consumedItem);
+        OcbParachute.DeployParachute(player, consumedItem, true);
     }
 
 }

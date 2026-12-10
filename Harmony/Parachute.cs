@@ -13,7 +13,9 @@ public class OcbParachute : IModApi
     private static int pendingRequestId;
     private static EntityPlayerLocal pendingPlayer;
     private static ItemValue pendingItem;
+    private static bool pendingFromItem;
     private static float pendingSince;
+    private static float pendingLastRetry;
     private static bool pendingWarningShown;
     private static bool pendingAccepted;
     private static int pendingEntityId;
@@ -140,10 +142,16 @@ public class OcbParachute : IModApi
     {
         static void Prefix(vp_FPController __instance)
         {
+            if (DeploymentPending && Time.unscaledTime - pendingLastRetry >= 3f)
+            {
+                pendingLastRetry = Time.unscaledTime;
+                if (pendingCancellation) SendPendingCancellation();
+                else if (!pendingAccepted) SendPendingDeployment();
+            }
             if (DeploymentPending && !pendingWarningShown && Time.unscaledTime - pendingSince >= 10f)
             {
                 pendingWarningShown = true;
-                Log.Warning("Parachute deployment is awaiting a server response");
+                Log.Warning("Parachute deployment is awaiting confirmation");
                 GameManager.ShowTooltip(pendingPlayer, Localization.Get("ttParachuteDeploymentPending"));
             }
             if (ParachuteHotKey == KeyCode.None) return;
@@ -214,7 +222,7 @@ public class OcbParachute : IModApi
 
     }
 
-    public static void DeployParachute(EntityPlayerLocal player, ItemValue consumedItem = null)
+    public static void DeployParachute(EntityPlayerLocal player, ItemValue consumedItem = null, bool fromItem = false)
     {
         // Load the parachute vehicle only once
         if (EntityVParachute.Deployer == null && !DeploymentPending && player.AttachedToEntity == null)
@@ -228,19 +236,22 @@ public class OcbParachute : IModApi
                 pendingRequestId = nextRequestId;
                 pendingPlayer = player;
                 pendingItem = consumedItem;
+                pendingFromItem = fromItem;
                 pendingSince = Time.unscaledTime;
+                pendingLastRetry = pendingSince;
                 pendingWarningShown = false;
                 pendingAccepted = false;
                 pendingEntityId = -1;
                 pendingAttachedEntityId = -1;
                 pendingFailedEntityId = -1;
                 pendingCancellation = false;
-                SingletonMonoBehaviour<ConnectionManager>.Instance.SendToServer(
-                    NetPackageManager.GetPackage<NetPkgDeployParachute>()
-                        .Setup(id, player.position + Vector3.up,
-                            new Vector3(0f, player.rotation.y, 0f),
-                            item, player.entityId, pendingRequestId),
-                        true);
+                if (fromItem && player.bPlayerEquipmentChanged)
+                {
+                    SingletonMonoBehaviour<ConnectionManager>.Instance.SendToServer(
+                        NetPackageManager.GetPackage<NetPackagePlayerEquipment>().Setup(player));
+                    player.bPlayerEquipmentChanged = false;
+                }
+                SendPendingDeployment();
             }
             else
             {
@@ -275,6 +286,22 @@ public class OcbParachute : IModApi
         }
     }
 
+    private static void SendPendingDeployment()
+    {
+        var player = pendingPlayer;
+        ConnectionManager.Instance.SendToServer(
+            NetPackageManager.GetPackage<NetPkgDeployParachute>()
+                .Setup(EntityClass.FromString("OcbParachute"), player.position + Vector3.up,
+                    new Vector3(0f, player.rotation.y, 0f), ItemClass.GetItem("OcbParachutePlaceable"),
+                    player.entityId, pendingRequestId, pendingFromItem), true);
+    }
+
+    private static void SendPendingCancellation()
+    {
+        ConnectionManager.Instance.SendToServer(
+            NetPackageManager.GetPackage<NetPkgDespawnParachute>().Setup(pendingEntityId, pendingRequestId), true);
+    }
+
     public static void CompleteDeployment(int requestId, bool accepted, int entityId, bool cancelled, World world)
     {
         if (requestId == 0 || requestId != pendingRequestId || pendingPlayer == null ||
@@ -284,7 +311,7 @@ public class OcbParachute : IModApi
             pendingAccepted = true;
             pendingEntityId = entityId;
             if (pendingAttachedEntityId == entityId) ClearPending();
-            else if (pendingFailedEntityId == entityId) CancelPendingAttachment(entityId);
+            else if (pendingFailedEntityId == entityId) CancelPendingAttachment();
             return;
         }
         if ((pendingAccepted && !cancelled) || (cancelled && !pendingCancellation))
@@ -312,17 +339,17 @@ public class OcbParachute : IModApi
         else
         {
             pendingFailedEntityId = parachute.entityId;
-            if (pendingAccepted && pendingEntityId == parachute.entityId) CancelPendingAttachment(parachute.entityId);
+            if (pendingAccepted && pendingEntityId == parachute.entityId) CancelPendingAttachment();
         }
     }
 
-    private static void CancelPendingAttachment(int entityId)
+    private static void CancelPendingAttachment()
     {
         if (pendingCancellation) return;
         pendingCancellation = true;
+        pendingLastRetry = Time.unscaledTime;
         Log.Warning("Local parachute attachment failed; requesting server cancellation");
-        ConnectionManager.Instance.SendToServer(
-            NetPackageManager.GetPackage<NetPkgDespawnParachute>().Setup(entityId, pendingRequestId));
+        SendPendingCancellation();
     }
 
     private static void ClearPending()
