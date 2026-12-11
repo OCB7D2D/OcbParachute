@@ -11,10 +11,13 @@
 			<property name="ModelType" value="Standard"/>
 			<property name="SurfaceCategory" value="metal"/>
 			<property name="IgnoreTrigger" value="true"/>
+			<property name="LootList" value="vehicleBicycle"/>
 			<property name="LootListAlive" value="vehicleBicycle"/>
-			<property name="Explosion.ParticleIndex" value="0"/>
-			<property name="Explosion.RadiusBlocks" value="0"/>
-			<property name="Explosion.RadiusEntities" value="0"/>
+			<property class="Explosion">
+				<property name="ParticleIndex" value="0"/>
+				<property name="RadiusBlocks" value="0"/>
+				<property name="RadiusEntities" value="0"/>
+			</property>
 			<property name="RotateToGround" value="true"/>
 			<property name="NavObject" value="parachute"/>
 			<property name="IsEnemyEntity" value="false"/>
