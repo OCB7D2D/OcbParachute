@@ -16,9 +16,9 @@ public class EntityVParachute : EntityDriveable
         ec.Properties.ParseString("SoundParachuteFlutter", ref SoundFlutter);
     }
 
-    public override void Init(int _entityClass)
+    public override void Init(int _entityClass, EntityInstanceAssets _assets, EModelInstanceAssets _eModelAssets)
     {
-        base.Init(_entityClass);
+        base.Init(_entityClass, _assets, _eModelAssets);
         vehicleRB.drag = 0f;
         vehicleRB.angularDrag = 0f;
         vehicleRB.useGravity = false;

@@ -27,6 +27,4 @@
         _world.RemoveEntity(entityId, EnumRemoveEntityReason.Despawned);
         EntityVParachute.Deployer = null;
     }
-
-    public override int GetLength() => 8;
 }

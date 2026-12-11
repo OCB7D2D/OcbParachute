@@ -21,6 +21,10 @@ Only clone or download the repo if you know what you do!
 
 ## Changelog
 
+### Unreleased
+
+- Update for 7 Days to Die V3.4, older game versions are no longer supported
+
 ### Version 0.6.1
 
 - Update for 7D2D V2.5 (b23)
