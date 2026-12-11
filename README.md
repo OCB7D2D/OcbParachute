@@ -1,7 +1,7 @@
 # OCB Parachute Mod - 7 Days to Die (V2.5) Addon
 
 Adds a Parachute you can deploy when Mid-Air. Unlocked with
-Armor Craftin Skill Level 50. You need to craft the Backpack
+Armor Crafting Skill Level 50. You need to craft the Backpack
 and put it into your chest armor in order to use deployable
 parachute items from your hotbar. Needs EAC Disabled!
 
