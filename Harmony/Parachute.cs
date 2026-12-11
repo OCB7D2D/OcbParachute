@@ -1,7 +1,6 @@
 using Audio;
 using HarmonyLib;
 using Platform;
-using System;
 using System.Reflection;
 using UnityEngine;
 
@@ -115,14 +114,6 @@ public class OcbParachute : IModApi
             // Register KeyPress on every frame update
             HasKeyPress |= Input.GetKeyDown(ParachuteHotKey);
         }
-        /*
-        static void Postfix(vp_FPController __instance)
-        {
-            // Fixes jitter when not driving (e.g. when falling in 3rd person view)
-            // Note: You may still see a little jitter, but that is from motion blur ;)
-            __instance.CharacterController.transform.position = __instance.SmoothPosition;
-        }
-        */
     }
 
     [HarmonyPatch(typeof(vp_FPController))]
@@ -132,29 +123,23 @@ public class OcbParachute : IModApi
 
         static bool TooltipShown = false;
 
-        public static void Postfix(
-            bool ___m_Grounded,
-            ref float ___m_FallSpeed,
-            ref float ___m_FallImpact,
-            ref Vector3 ___m_ExternalForce,
-            ref Vector3 ___m_MoveDirection,
-            vp_FPController __instance)
+        public static void Postfix(vp_FPController __instance)
         {
 
             // Skip if HotKey was disabled from item action
             if (ParachuteHotKey == KeyCode.None) return;
 
-            var player = GameManager.Instance.World.GetPrimaryPlayer();
+            var player = __instance.localPlayer;
 
             // Reset flag when grounded
-            if (___m_Grounded)
+            if (__instance.Grounded)
             {
                 TooltipShown = false;
             }
             // Check if Tooltip should be shown when falling too fast
             else if (EntityVParachute.Deployer == null)
             {
-                if (___m_FallSpeed < -0.25f && TooltipShown == false)
+                if (__instance.m_FallSpeed < -0.25f && TooltipShown == false)
                 {
                     GameManager.ShowTooltip(
                         XUiM_Player.GetPlayer() as EntityPlayerLocal,
@@ -175,7 +160,7 @@ public class OcbParachute : IModApi
                 IsPressed = false;
             }
             // Check if parachute was toggled mid air
-            if (___m_Grounded)
+            if (__instance.Grounded)
             {
                 if (EntityVParachute.Deployer != null)
                 {
@@ -184,7 +169,7 @@ public class OcbParachute : IModApi
             }
             else if (EntityVParachute.Deployer == null)
             {
-                if (IsPressed && !WasPressed && ___m_FallSpeed < -0.15f)
+                if (IsPressed && !WasPressed && __instance.m_FallSpeed < -0.15f)
                 {
                     DeployParachute(player);
                 }

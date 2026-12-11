@@ -11,7 +11,6 @@ class ItemActionDeployParachute : ItemAction
             bool.Parse(props.Values["ConsumeItem"]) : false;
         DisableHotKey = props.Values.ContainsKey("DisableHotKey") ?
             bool.Parse(props.Values["DisableHotKey"]) : false;
-        // Not the nicest way to do it, but works for the POC
         if (DisableHotKey) OcbParachute.ParachuteHotKey = KeyCode.None;
     }
 
@@ -36,8 +35,7 @@ class ItemActionDeployParachute : ItemAction
         // Only deploy if we have a bit of speed to actually deploy it
         if (player.vp_FPController.m_FallSpeed > -0.15f) return;
         // Reduce item by one if option is set
-        if (ConsumeItem) action.invData.holdingEntity
-                .inventory.DecHoldingItem(1);
+        if (ConsumeItem) action.invData.holdingEntity.inventory.DecHoldingItem(1);
         // Execute parachute deployment
         OcbParachute.DeployParachute(player);
     }

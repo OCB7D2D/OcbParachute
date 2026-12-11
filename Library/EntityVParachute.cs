@@ -64,14 +64,6 @@ public class EntityVParachute : EntityDriveable
 
     }
 
-    // protected override void onSpawnStateChanged() { base.onSpawnStateChanged(); }
-
-    // public override void OnAddedToWorld() { base.OnAddedToWorld(); }
-
-    // public override void PostInit() { base.PostInit(); }
-
-    // protected override void Awake() { base.Awake(); }
-
     public override void PhysicsInputMove()
     {
 
