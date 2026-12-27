@@ -41,6 +41,11 @@ public class EntityVParachute : EntityDriveable
     {
         var player = _other as EntityPlayerLocal;
         slot = base.AttachEntityToSelf(_other, slot);
+        if (slot >= 0 && player != null)
+        {
+            Audio.Manager.Play(this, SoundOpen);
+            Audio.Manager.Play(this, SoundFlutter);
+        }
         if (player != null) OcbParachute.LocalAttachmentResult(player, this, slot >= 0);
         return slot;
     }

@@ -1,4 +1,3 @@
-using Audio;
 using HarmonyLib;
 using Platform;
 using System.Reflection;
@@ -276,11 +275,6 @@ public class OcbParachute : IModApi
                     RefundItem(player, consumedItem);
                     Log.Warning("Failed to attach local player to parachute");
                     GameManager.ShowTooltip(player, Localization.Get("ttParachuteDeploymentFailed"));
-                }
-                else
-                {
-                    Manager.Play(vehicle, vehicle.SoundOpen);
-                    Manager.Play(vehicle, vehicle.SoundFlutter);
                 }
             }
         }

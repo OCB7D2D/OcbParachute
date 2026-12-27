@@ -31,6 +31,7 @@ Only clone or download the repo if you know what you do!
 - Get your parachute item back if a deployment fails or gets rejected
 - Show a warning if the server does not confirm your parachute deployment
 - Retry unanswered deployments without ever spawning a second parachute
+- Play the parachute opening and flutter sounds for multiplayer clients too
 
 ### Version 0.6.1
 
